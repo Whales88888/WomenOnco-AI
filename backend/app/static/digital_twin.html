@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Digital Twin Simulation</title>
+  <link rel="stylesheet" href="styles.css" />
+  <!-- Chart.js for simple line chart (already in package.json if needed) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="container">
+    <h2>Digital Twin Simulation for Patient <span id="patient-id"></span></h2>
+    <canvas id="simulationChart" width="800" height="300"></canvas>
+    <div class="actions" style="margin-top:1rem;">
+      <button class="btn-primary" id="exploreBtn">Explore Simulation</button>
+    </div>
+  </div>
+
+  <script>
+    // Helper to fetch simulation data
+    async function loadSimulation(patientId) {
+      const resp = await fetch(`/api/v1/digital-twin/simulate/${patientId}`);
+      if (!resp.ok) throw new Error('Failed to load simulation');
+      return await resp.json();
+    }
+
+    function renderChart(data) {
+      const ctx = document.getElementById('simulationChart').getContext('2d');
+      const labels = data.projected_tumor_burden.map(p => `Week ${p.week}`);
+      const values = data.projected_tumor_burden.map(p => p.burden_pct);
+      new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Tumor Burden (%)',
+            data: values,
+            borderColor: '#38bdf8',
+            backgroundColor: 'rgba(56,189,248,0.1)',
+            fill: true,
+            tension: 0.2,
+          }],
+        },
+        options: {
+          scales: { y: { beginAtZero: true, max: 120 } },
+        },
+      });
+    }
+
+    // Init
+    (function () {
+      const urlParams = new URLSearchParams(window.location.search);
+      const patientId = urlParams.get('patient');
+      document.getElementById('patient-id').textContent = patientId || '-';
+      if (!patientId) return;
+      loadSimulation(patientId)
+        .then(sim => {
+          renderChart(sim);
+          document.getElementById('exploreBtn').onclick = () => {
+            alert('Further exploration not implemented in prototype.');
+          };
+        })
+        .catch(err => alert(err.message));
+    })();
+  </script>
+</body>
+</html>

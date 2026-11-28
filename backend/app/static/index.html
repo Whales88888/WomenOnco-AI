@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WomenOnco AI — Integrated Women's Cancer Intelligence &amp; Research Platform</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">WO</div>
+      <div>
+        <h1>WomenOnco AI</h1>
+        <p>Integrated Women's Cancer Intelligence &amp; Research Platform (5-Tier + Patient Companion)</p>
+      </div>
+    </div>
+    <div class="controls">
+      <select id="roleSelect" aria-label="Clinical Role">
+        <option value="doctor">Role: Doctor (Oncologist)</option>
+        <option value="researcher">Role: Researcher</option>
+        <option value="patient">Role: Patient Portal</option>
+      </select>
+      <select id="cancerFilter" aria-label="Filter by cancer type">
+        <option value="">All Cancers</option>
+        <option value="breast">Breast</option>
+        <option value="cervical">Cervical</option>
+        <option value="ovarian">Ovarian</option>
+        <option value="endometrial">Endometrial</option>
+      </select>
+      <select id="patientSelect" aria-label="Select patient"></select>
+      <button id="btnAddPatient" class="btn-primary">+ Add Patient</button>
+      <button id="btnAddBiomarker" class="btn-outline">+ Add Biomarker/ctDNA</button>
+      <a href="/docs" target="_blank" class="btn-outline">OpenAPI Docs</a>
+    </div>
+  </header>
+
+  <section class="kpi-strip" id="cohortKpis">
+    <div class="kpi-card"><span class="kpi-label">Cohort Patients</span><strong id="kpiTotal">-</strong></div>
+    <div class="kpi-card"><span class="kpi-label">High-Risk Screens</span><strong id="kpiHighRisk">-</strong></div>
+    <div class="kpi-card"><span class="kpi-label">Active Treatments</span><strong id="kpiActiveTx">-</strong></div>
+    <div class="kpi-card"><span class="kpi-label">Selected Patient</span><strong id="kpiSelected">-</strong></div>
+  </section>
+
+  <nav class="tier-tabs" role="tablist">
+    <button class="tab active" data-tab="tier1">1. Foundation</button>
+    <button class="tab" data-tab="tier2">2. Clinical AI</button>
+    <button class="tab" data-tab="tier3">3. Precision Oncology</button>
+    <button class="tab" data-tab="tier4">4. Cancer Evolution</button>
+    <button class="tab" data-tab="tier5">5. Frontier Research</button>
+    <button class="tab" data-tab="tier6">6. Patient Companion &amp; FHIR</button>
+  </nav>
+
+  <main class="container">
+    <section id="tier1" class="tab-panel active"></section>
+    <section id="tier2" class="tab-panel"></section>
+    <section id="tier3" class="tab-panel"></section>
+    <section id="tier4" class="tab-panel"></section>
+    <section id="tier5" class="tab-panel"></section>
+    <section id="tier6" class="tab-panel"></section>
+  </main>
+
+  <!-- Modal: Add Patient -->
+  <dialog id="modalPatient" class="modal">
+    <form id="formPatient" method="dialog">
+      <h3>Add New Patient (Tier 1 Foundation)</h3>
+      <label>Patient Code <input name="patient_code" required placeholder="e.g. WO-BR-009" /></label>
+      <label>Full Name <input name="full_name" required placeholder="e.g. Nguyen Thi Hoa" /></label>
+      <label>Age <input name="age" type="number" min="18" max="110" value="48" required /></label>
+      <label>Cancer Type
+        <select name="cancer_type">
+          <option value="breast">Breast</option>
+          <option value="cervical">Cervical</option>
+          <option value="ovarian">Ovarian</option>
+          <option value="endometrial">Endometrial</option>
+        </select>
+      </label>
+      <label>Symptoms (comma-separated) <input name="symptoms" placeholder="e.g. Breast lump, fatigue" /></label>
+      <div class="modal-actions">
+        <button type="button" class="btn-outline" onclick="document.getElementById('modalPatient').close()">Cancel</button>
+        <button type="submit" class="btn-primary">Create Patient</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal: Add Biomarker / ctDNA -->
+  <dialog id="modalBiomarker" class="modal">
+    <form id="formBiomarker" method="dialog">
+      <h3>Add Longitudinal Biomarker / ctDNA Record</h3>
+      <label>Event Date <input name="event_date" type="date" required /></label>
+      <label>ER Status
+        <select name="er_status">
+          <option value="">--</option>
+          <option value="Positive">Positive</option>
+          <option value="Negative">Negative</option>
+        </select>
+      </label>
+      <label>HER2 Status
+        <select name="her2_status">
+          <option value="">--</option>
+          <option value="3+/Positive">3+/Positive</option>
+          <option value="2+/ISH-">2+/ISH- (HER2-low)</option>
+          <option value="1+">1+ (HER2-low)</option>
+          <option value="Ultralow">Ultralow (&gt;0 to &lt;1+)</option>
+          <option value="0">0</option>
+        </select>
+      </label>
+      <label>ctDNA VAF (%) <input name="ctdna_vaf_pct" type="number" step="0.1" min="0" placeholder="e.g. 2.8" /></label>
+      <label class="chk"><input name="pik3ca_mut" type="checkbox" /> PIK3CA Mutation</label>
+      <label class="chk"><input name="esr1_mut" type="checkbox" /> ESR1 Mutation (Acquired)</label>
+      <div class="modal-actions">
+        <button type="button" class="btn-outline" onclick="document.getElementById('modalBiomarker').close()">Cancel</button>
+        <button type="submit" class="btn-primary">Save Biomarker</button>
+      </div>
+    </form>
+  </dialog>
+
+  <footer class="footer">
+    <span>Decision-support &amp; research platform only. Biopsy/pathology confirms diagnosis; does not replace physicians or clinical trials.</span>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
